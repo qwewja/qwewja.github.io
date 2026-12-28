@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>作业1</title>
+<title>作业1 · 我平时如何使用人工智能</title>
 <style>
   :root{
     --bg:#f4f7fb; --card:#ffffff; --line:#e6ebf2; --text:#1f2937;
@@ -12,26 +12,62 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
-  .wrap{max-width:980px;margin:0 auto;padding:80px 24px 90px;}
+  .wrap{max-width:980px;margin:0 auto;padding:72px 24px 80px;}
+  header{text-align:center;margin-bottom:44px}
+  .badge{display:inline-block;font-size:13px;font-weight:700;color:#4338ca;
+    background:#eef2ff;padding:5px 14px;border-radius:999px;margin-bottom:16px}
+  header h1{margin:0 0 12px;font-size:32px;letter-spacing:-.5px}
+  header p{margin:0;color:var(--muted);font-size:15px;line-height:1.7}
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:18px;
-    box-shadow:var(--shadow);padding:56px 32px;text-align:center;max-width:600px;margin:0 auto}
-  .icon{width:64px;height:64px;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;
-    font-size:20px;font-weight:700;margin-bottom:22px;background:#eef2ff;color:#4338ca}
-  h1{margin:0 0 12px;font-size:30px}
-  p{margin:0;color:var(--muted);font-size:15px;line-height:1.7}
-  .back{display:inline-block;margin-top:30px;font-size:14px;font-weight:600;
+    padding:28px 26px;box-shadow:var(--shadow);transition:transform .18s,box-shadow .18s}
+  .card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(31,41,55,.13)}
+  .top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+  .icon{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+    font-size:18px;font-weight:700;flex-shrink:0}
+  .card h2{margin:0;font-size:20px}
+  .card p{margin:0;color:var(--muted);font-size:14px;line-height:1.85}
+  .c1 .icon{background:#e6f7ef;color:#0f9d58}
+  .c2 .icon{background:#eef2ff;color:#4338ca}
+  .c3 .icon{background:#e8f3ff;color:#1a73e8}
+  .c4 .icon{background:#f0f0f2;color:#111827}
+  .back{display:inline-block;margin-top:40px;font-size:14px;font-weight:600;
     color:#4f46e5;text-decoration:none}
   .back:hover{text-decoration:underline}
+  @media(max-width:720px){.cards{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="card">
-    <div class="icon">01</div>
-    <h1>作业1</h1>
-    <p>内容待补充</p>
-    <a class="back" href="index.html">← 返回作业列表</a>
+  <header>
+    <span class="badge">作业1</span>
+    <h1>我平时如何使用人工智能</h1>
+    <p>日常学习与工作中，我常用到以下四个 AI 工具</p>
+  </header>
+
+  <div class="cards">
+    <div class="card c1">
+      <div class="top"><div class="icon">豆</div><h2>豆包</h2></div>
+      <p>随手查资料、写短文、翻译句子，问答通俗又快捷，像随时在身边的全能小助手。</p>
+    </div>
+
+    <div class="card c2">
+      <div class="top"><div class="icon">WB</div><h2>WorkBuddy（你）</h2></div>
+      <p>帮我写代码、做数据可视化，还能把网页直接发布上线，一句话交代就能落地完成。</p>
+    </div>
+
+    <div class="card c3">
+      <div class="top"><div class="icon">文</div><h2>文心一言</h2></div>
+      <p>用来写周报、润色公文、整理会议纪要，中文表达流畅，适合处理正式文书。</p>
+    </div>
+
+    <div class="card c4">
+      <div class="top"><div class="icon">AI</div><h2>ChatGPT</h2></div>
+      <p>练习英语对话、梳理编程思路、头脑风暴找灵感，逻辑清晰，适合深入讨论问题。</p>
+    </div>
   </div>
+
+  <a class="back" href="index.html">← 返回作业列表</a>
 </div>
 </body>
 </html>
