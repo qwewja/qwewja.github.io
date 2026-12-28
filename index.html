@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>XOR 神经网络训练可视化</title>
+<title>作业</title>
 <style>
   :root{
     --bg:#f4f7fb; --card:#ffffff; --line:#e6ebf2; --text:#1f2937;
@@ -12,62 +12,40 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
-  .wrap{max-width:980px;margin:0 auto;padding:64px 24px 72px;}
-  header{text-align:center;margin-bottom:44px}
-  header h1{margin:0 0 12px;font-size:32px;letter-spacing:-.5px}
+  .wrap{max-width:980px;margin:0 auto;padding:80px 24px 90px;}
+  header{text-align:center;margin-bottom:48px}
+  header h1{margin:0 0 12px;font-size:34px;letter-spacing:-.5px}
   header p{margin:0;color:var(--muted);font-size:15px;line-height:1.7}
-  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+  .cards{display:grid;grid-template-columns:1fr;gap:24px;max-width:380px;margin:0 auto}
   .entry{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);
     border-radius:18px;padding:32px 28px;box-shadow:var(--shadow);transition:transform .18s,box-shadow .18s,border-color .18s}
   .entry:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(31,41,55,.13);border-color:#c7d2fe}
   .icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;
-    font-size:15px;font-weight:700;margin-bottom:20px}
-  .tf .icon{background:#eef2ff;color:#4338ca}
-  .pt .icon{background:#fff2e6;color:#c2410c}
-  .entry h2{margin:0 0 10px;font-size:21px}
-  .entry p{margin:0;color:var(--muted);font-size:14px;line-height:1.7;min-height:48px}
-  .tags{margin:20px 0 0;display:flex;flex-wrap:wrap;gap:8px}
-  .tag{font-size:12px;padding:4px 10px;border-radius:999px;background:#f8fafc;
-    border:1px solid var(--line);color:var(--muted)}
-  .go{margin-top:22px;display:inline-block;font-size:14px;font-weight:700}
-  .tf .go{color:#4f46e5}
-  .pt .go{color:#ea580c}
-  .foot{margin-top:40px;text-align:center;font-size:13px;color:var(--muted)}
+    font-size:16px;font-weight:700;margin-bottom:20px;background:#eef2ff;color:#4338ca}
+  .entry h2{margin:0 0 10px;font-size:22px}
+  .entry p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+  .go{margin-top:22px;display:inline-block;font-size:14px;font-weight:700;color:#4f46e5}
+  .foot{margin-top:48px;text-align:center;font-size:13px;color:var(--muted)}
   @media(max-width:720px){.cards{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>XOR 神经网络训练可视化</h1>
-    <p>2→2→1 全连接网络学会异或逻辑的交互式演示<br>请选择一种实现查看训练过程</p>
+    <h1>作业</h1>
+    <p>选择作业进入查看</p>
   </header>
 
   <div class="cards">
-    <a class="entry tf" href="tf.html">
-      <div class="icon">TF</div>
-      <h2>TensorFlow</h2>
-      <p>使用 tf.keras、GradientTape 与 Adam 优化器，动态展示损失下降、决策边界和网络权重的变化。</p>
-      <div class="tags">
-        <span class="tag">tf.keras</span><span class="tag">GradientTape</span>
-        <span class="tag">Adam</span><span class="tag">float64</span>
-      </div>
-      <span class="go">查看演示 →</span>
-    </a>
-
-    <a class="entry pt" href="pytorch.html">
-      <div class="icon">PT</div>
-      <h2>PyTorch</h2>
-      <p>使用 nn.Parameter、loss.backward() 与 optimizer.step()，并附完整代码对照，逐步理解训练流程。</p>
-      <div class="tags">
-        <span class="tag">torch</span><span class="tag">nn.Parameter</span>
-        <span class="tag">backward</span><span class="tag">Adam</span>
-      </div>
-      <span class="go">查看演示 →</span>
+    <a class="entry" href="homework2.html">
+      <div class="icon">02</div>
+      <h2>作业2</h2>
+      <p>XOR 神经网络训练可视化</p>
+      <span class="go">进入作业2 →</span>
     </a>
   </div>
 
-  <div class="foot">点击上方卡片进入对应的可视化页面</div>
+  <div class="foot">点击卡片进入作业</div>
 </div>
 </body>
 </html>
