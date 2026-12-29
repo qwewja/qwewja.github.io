@@ -129,14 +129,14 @@
   <header>
     <span class="badge">作业3 · 原理</span>
     <h1>人脸识别原理与实验</h1>
-    <p>理解识别过程，用示例人脸库检验匹配与陌生人拒绝</p>
+    <p>理解识别过程，用示例人脸特征库检验匹配与陌生人拒绝</p>
   </header>
   <div class="status"><span id="statusDot" class="dot loading"></span><span id="statusText">正在加载识别模型，请稍候…</span></div>
   <div class="privacy">隐私说明：用户上传的图片和识别过程都在浏览器本地完成，不会上传到服务器；示例人物为 AI 生成的虚构形象。</div>
   <div class="block-head" style="margin-top:34px;border-top:0;padding-top:0">
     <div class="kicker">PART 01 · 原理与实验</div>
     <h2>人脸识别是怎样工作的</h2>
-    <p>先理解从照片到身份判断的过程，再建立 10 人示例人脸库，测试匹配与陌生人拒绝。</p>
+    <p>先理解从照片到身份判断的过程，再建立 10 人示例人脸特征库，测试匹配与陌生人拒绝。</p>
   </div>
 
   <div class="explain-grid">
@@ -148,7 +148,7 @@
 
   <div class="prose">
     <h3>1:N 识别与“最像的人”</h3>
-    <p>录入人脸库后，待识别照片会与库中每个人的特征分别计算距离，找出最小值。但<strong>最像 ≠ 一定是同一个人</strong>。如果库中没有这个人，系统仍会找到一个“相对最接近”的人，因此必须增加拒绝机制。</p>
+    <p>录入人脸特征库后，待识别照片会与库中每个人的特征分别计算距离，找出最小值。但<strong>最像 ≠ 一定是同一个人</strong>。如果库中没有这个人，系统仍会找到一个“相对最接近”的人，因此必须增加拒绝机制。</p>
     <p>本实验采用固定阈值：<strong>特征距离 ≤ 0.6 判为同一人，&gt; 0.6 输出“未找到匹配人员”</strong>。阈值偏大容易误认，阈值偏小容易拒绝真正的人。实际系统还会根据场景校准阈值，并结合活体检测、人工复核等措施。</p>
   </div>
 
@@ -158,13 +158,13 @@
     <p>下面的测试在点击后由你的浏览器实际计算。A 组使用同一张示例照片检查基本流程，不能代表真实场景准确率；B 组每次把一个人排除在库外，检查系统是否会把这个“陌生人”错误认成他人。</p>
   </div>
 
-  <div class="section-title"><h2>10 人示例人脸库</h2><span class="count">AI 生成 · 虚构人物</span></div>
+  <div class="section-title"><h2>10 人示例人脸特征库</h2><span class="count">AI 生成 · 虚构人物</span></div>
   <div id="sampleGrid" class="sample-grid"></div>
   <p class="note">说明：这些图片只用于课堂演示，不对应真实身份。不同光照、角度、遮挡、年龄变化和照片质量都会影响真实准确率，因此不把示例结果包装成通用性能。</p>
 
   <div class="panel" style="margin-top:22px">
     <h2>实际测试</h2>
-    <p class="hint" style="margin-top:8px">模型加载完成后会自动建立示例人脸库。测试只读取这 10 张图片，不会上传任何数据。</p>
+    <p class="hint" style="margin-top:8px">模型加载完成后会自动建立示例人脸特征库。测试只读取这 10 张图片，不会上传任何数据。</p>
     <div class="test-actions">
       <button id="selfTestBtn" class="btn" disabled>A 组：10 人库内识别</button>
       <button id="unknownTestBtn" class="btn secondary" disabled>B 组：10 次陌生人拒绝</button>
@@ -214,7 +214,7 @@ function renderSampleGrid() {
   $('sampleGrid').innerHTML = SAMPLE_PEOPLE.map(p => '<div class="sample-person"><img src="' + p.src + '" alt="' + p.name + '（虚构人物）"><span>' + p.name + '</span></div>').join('');
 }
 async function loadSampleLibrary() {
-  setStatus('正在建立 10 人示例人脸库…', 'loading');
+  setStatus('正在建立 10 人示例人脸特征库…', 'loading');
   try {
     for (const p of SAMPLE_PEOPLE) {
       const img = await loadImage(p.src);
@@ -222,8 +222,8 @@ async function loadSampleLibrary() {
       library.push({id: p.id, name: p.name, descriptor: Array.from(face.descriptor)});
     }
     $('selfTestBtn').disabled = false; $('unknownTestBtn').disabled = false;
-    setStatus('识别模型与 10 人示例人脸库已就绪，可以开始测试。', 'ready');
-  } catch (err) { console.error(err); setStatus('示例人脸库加载失败，请刷新页面重试。', 'error'); setMsg(err.message, 'err'); }
+    setStatus('识别模型与 10 人示例人脸特征库已就绪，可以开始测试。', 'ready');
+  } catch (err) { console.error(err); setStatus('示例人脸特征库加载失败，请刷新页面重试。', 'error'); setMsg(err.message, 'err'); }
 }
 function renderReport(title, rows, passed, total, rejectRate) {
   const rate = total ? (passed / total * 100).toFixed(0) : '—';

@@ -128,21 +128,21 @@
 <div class="wrap">
   <header>
     <span class="badge">作业3 · 实践</span>
-    <h1>人脸库录入与识别实验</h1>
-    <p>建立人脸库，再上传另一张照片，从库中找到对应的人</p>
+    <h1>人脸特征库录入与识别实验</h1>
+    <p>建立人脸特征库，再上传另一张照片，从库中找到对应的人</p>
   </header>
   <div class="status"><span id="statusDot" class="dot loading"></span><span id="statusText">正在加载识别模型，请稍候…</span></div>
   <div class="privacy">隐私说明：用户上传的图片和识别过程都在浏览器本地完成，不会上传到服务器；示例人物为 AI 生成的虚构形象。</div>
   <div class="block-head">
     <div class="kicker">PART 02 · 交互实验</div>
-    <h2>自己建立人脸库并识别</h2>
+    <h2>自己建立人脸特征库并识别</h2>
     <p>录入真人或自己的示例照片，再上传其中一人的另一张照片，观察匹配结果和阈值判断。</p>
   </div>
 
   <div class="grid">
     <section class="panel">
-      <div class="step"><span class="num">1</span><h2>建立人脸库</h2></div>
-      <p class="hint">上传一张单人照片，填写姓名，点击加入人脸库。建议正面、清晰、光线均匀。</p>
+      <div class="step"><span class="num">1</span><h2>建立人脸特征库</h2></div>
+      <p class="hint">上传一张单人照片，填写姓名，点击加入人脸特征库。建议正面、清晰、光线均匀。</p>
       <label class="drop" id="enrollDrop">
         <input id="enrollFile" type="file" accept="image/*">
         <span class="drop-label"><b>＋ 选择照片</b>点击或拖入一张单人照片</span>
@@ -152,13 +152,13 @@
         <label for="personName">姓名 / 标识</label>
         <input id="personName" type="text" placeholder="例如：张三" maxlength="20">
       </div>
-      <button id="enrollBtn" class="btn" disabled>加入人脸库</button>
+      <button id="enrollBtn" class="btn" disabled>加入人脸特征库</button>
       <div id="enrollMsg" class="msg"></div>
     </section>
 
     <section class="panel">
       <div class="step"><span class="num">2</span><h2>上传照片识别</h2></div>
-      <p class="hint">上传人脸库中某个人的另一张照片，系统会与库中所有人员进行比对。</p>
+      <p class="hint">上传人脸特征库中某个人的另一张照片，系统会与库中所有人员进行比对。</p>
       <label class="drop" id="recognizeDrop">
         <input id="recognizeFile" type="file" accept="image/*">
         <span class="drop-label"><b>＋ 选择照片</b>点击或拖入一张待识别照片</span>
@@ -170,10 +170,10 @@
   </div>
 
   <div class="section-title">
-    <h2>人脸库</h2><span id="libraryCount" class="count">0 人</span>
+    <h2>人脸特征库</h2><span id="libraryCount" class="count">0 人</span>
   </div>
   <div id="library" class="library">
-    <div class="empty">人脸库还是空的，请先在左侧录入人员。</div>
+    <div class="empty">人脸特征库还是空的，请先在左侧录入人员。</div>
   </div>
 
   <div id="result" class="result">
@@ -267,7 +267,7 @@ function renderLibrary() {
   const box = $('library');
   $('libraryCount').textContent = library.length + ' 人';
   if (!library.length) {
-    box.innerHTML = '<div class="empty">人脸库还是空的，请先在左侧录入人员。</div>';
+    box.innerHTML = '<div class="empty">人脸特征库还是空的，请先在左侧录入人员。</div>';
     return;
   }
   box.innerHTML = '';
@@ -290,7 +290,7 @@ function renderLibrary() {
     const remove = document.createElement('button');
     remove.className = 'remove';
     remove.textContent = '×';
-    remove.title = '从人脸库移除';
+    remove.title = '从人脸特征库移除';
     remove.onclick = () => {
       library = library.filter(x => x.id !== p.id);
       clearResult();
@@ -356,7 +356,7 @@ enrollBtn.addEventListener('click', async () => {
       thumb: faceThumb(enrollImage, face.detection.box)
     });
     renderLibrary();
-    setMsg($('enrollMsg'), '已加入人脸库：' + name, 'ok');
+    setMsg($('enrollMsg'), '已加入人脸特征库：' + name, 'ok');
     $('personName').value = '';
     enrollImage = null;
     $('enrollFile').value = '';
@@ -371,7 +371,7 @@ enrollBtn.addEventListener('click', async () => {
 
 recognizeBtn.addEventListener('click', async () => {
   if (!modelReady || !recognizeImage) return;
-  if (!library.length) { setMsg($('recognizeMsg'), '请先建立人脸库，再进行识别。', 'err'); return; }
+  if (!library.length) { setMsg($('recognizeMsg'), '请先建立人脸特征库，再进行识别。', 'err'); return; }
   recognizeBtn.disabled = true;
   setMsg($('recognizeMsg'), '正在与 ' + library.length + ' 位人员进行比对…');
   try {
@@ -392,7 +392,7 @@ recognizeBtn.addEventListener('click', async () => {
       $('resultName').textContent = '匹配到：' + best.name;
       $('resultDesc').innerHTML = '与库中照片的匹配度为 <span class="score">' + similarity + '%</span>（特征距离 ' + bestDistance.toFixed(3) + '，阈值 ≤ ' + MATCH_THRESHOLD + '）';
       $('result').classList.add('show');
-      setMsg($('recognizeMsg'), '识别成功，已在人脸库中高亮对应人员。', 'ok');
+      setMsg($('recognizeMsg'), '识别成功，已在人脸特征库中高亮对应人员。', 'ok');
     } else {
       clearResult();
       setMsg($('recognizeMsg'), '未找到匹配人员：最接近的是「' + best.name + '」，但特征距离 ' + bestDistance.toFixed(3) + ' 超过阈值 ' + MATCH_THRESHOLD + '。', 'err');
