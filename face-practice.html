@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>作业3 · 人脸识别实践</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --card:#ffffff; --line:#e6ebf2; --text:#1f2937;
+    --muted:#6b7280; --shadow:0 6px 24px rgba(31,41,55,.08);
+    --accent:#4338ca; --accent-soft:#eef2ff; --ok:#0f9d58; --warn:#b45309;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:1120px;margin:0 auto;padding:64px 24px 80px;}
+  header{text-align:center;margin-bottom:30px}
+  .badge{display:inline-block;font-size:13px;font-weight:700;color:#4338ca;
+    background:#eef2ff;padding:5px 14px;border-radius:999px;margin-bottom:16px}
+  header h1{margin:0 0 12px;font-size:34px;letter-spacing:-.5px}
+  header p{margin:0;color:var(--muted);font-size:15px;line-height:1.7}
+  .status{display:flex;align-items:center;justify-content:center;gap:8px;
+    font-size:13px;color:var(--muted);margin-bottom:26px;min-height:22px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#d1d5db}
+  .dot.loading{background:#f59e0b;animation:pulse 1s infinite}
+  .dot.ready{background:var(--ok)}
+  .dot.error{background:#dc2626}
+  @keyframes pulse{50%{opacity:.35}}
+  .privacy{max-width:760px;margin:0 auto 30px;text-align:center;font-size:12px;
+    color:var(--muted);background:#f8fafc;border:1px dashed var(--line);padding:10px 14px;border-radius:10px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:28px;box-shadow:var(--shadow)}
+  .step{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+  .num{width:30px;height:30px;border-radius:9px;background:var(--accent-soft);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+  .panel h2{margin:0;font-size:19px}
+  .hint{font-size:13px;color:var(--muted);line-height:1.7;margin:-6px 0 18px}
+  .drop{position:relative;border:1.5px dashed #cbd5e1;border-radius:14px;background:#f8fafc;
+    min-height:210px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+    cursor:pointer;transition:.18s;text-align:center}
+  .drop:hover{border-color:var(--accent);background:#f5f3ff}
+  .drop.has-img{border-style:solid;background:#fff}
+  .drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .drop-label{color:var(--muted);font-size:14px;line-height:1.8;pointer-events:none}
+  .drop-label b{display:block;color:var(--accent);font-size:15px;margin-bottom:4px}
+  .drop img{display:none;max-width:100%;max-height:320px;object-fit:contain}
+  .drop.has-img .drop-label{display:none}
+  .drop.has-img img{display:block}
+  .field{margin-top:16px}
+  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}
+  .field input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 13px;
+    font-size:14px;outline:none;background:#fff;color:var(--text)}
+  .field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(67,56,202,.1)}
+  .btn{width:100%;border:0;border-radius:11px;padding:12px 16px;font-size:14px;font-weight:700;
+    cursor:pointer;background:var(--accent);color:#fff;transition:.15s;margin-top:16px}
+  .btn:hover{background:#3730a3}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.secondary{background:var(--accent-soft);color:var(--accent)}
+  .btn.secondary:hover{background:#e0e7ff}
+  .msg{min-height:22px;font-size:13px;line-height:1.6;margin-top:12px;color:var(--muted)}
+  .msg.ok{color:var(--ok)}
+  .msg.err{color:#dc2626}
+  .section-title{display:flex;align-items:center;justify-content:space-between;margin:34px 0 16px}
+  .section-title h2{margin:0;font-size:21px}
+  .count{font-size:13px;color:var(--muted);background:#fff;border:1px solid var(--line);
+    border-radius:999px;padding:4px 11px}
+  .library{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+  .empty{grid-column:1/-1;text-align:center;color:var(--muted);font-size:14px;
+    background:#fff;border:1px dashed var(--line);border-radius:14px;padding:36px 20px}
+  .person{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;
+    overflow:hidden;box-shadow:0 3px 12px rgba(31,41,55,.05);transition:.2s}
+  .person.matched{border:2px solid var(--ok);box-shadow:0 0 0 4px rgba(15,157,88,.12)}
+  .person img{width:100%;height:150px;object-fit:cover;display:block;background:#f1f5f9}
+  .person .info{padding:10px 12px}
+  .person .name{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .person .remove{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:50%;
+    background:rgba(255,255,255,.92);color:#dc2626;font-size:16px;cursor:pointer;line-height:1;
+    box-shadow:0 2px 6px rgba(0,0,0,.12)}
+  .match-tag{display:none;position:absolute;left:8px;top:8px;background:var(--ok);color:#fff;
+    font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px}
+  .person.matched .match-tag{display:block}
+  .result{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:16px;
+    padding:22px;box-shadow:var(--shadow);display:none}
+  .result.show{display:flex;align-items:center;gap:20px}
+  .result img{width:110px;height:110px;object-fit:cover;border-radius:14px;border:2px solid var(--ok);background:#f1f5f9}
+  .result h3{margin:0 0 6px;font-size:21px}
+  .result p{margin:0;color:var(--muted);font-size:14px;line-height:1.8}
+  .result .score{color:var(--ok);font-weight:700}
+  .back{display:inline-block;margin-top:38px;font-size:14px;font-weight:600;
+    color:var(--accent);text-decoration:none}
+  .back:hover{text-decoration:underline}
+  .block-head{margin:54px 0 22px;padding-top:34px;border-top:2px solid var(--line)}
+  .block-head .kicker{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--accent)}
+  .block-head h2{margin:8px 0;font-size:28px}
+  .block-head p{margin:0;color:var(--muted);font-size:14px;line-height:1.8}
+  .explain-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+  .explain-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+  .explain-card b{display:block;color:var(--accent);font-size:14px;margin-bottom:8px}
+  .explain-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.75}
+  .prose{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:18px 0;line-height:1.9;font-size:14px}
+  .prose h3{margin:0 0 10px;font-size:18px}
+  .prose p{margin:8px 0;color:#4b5563}
+  .prose strong{color:var(--text)}
+  .sample-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:18px 0}
+  .sample-person{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:center}
+  .sample-person img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#eef2f7}
+  .sample-person span{display:block;padding:8px;font-size:12px;color:var(--muted)}
+  .test-actions{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}
+  .test-actions .btn{width:auto;margin:0;min-width:180px}
+  .report{display:none;margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
+  .report.show{display:block}
+  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+  .metric{background:#f8fafc;border-radius:10px;padding:14px;text-align:center}
+  .metric b{display:block;font-size:24px;color:var(--accent)}
+  .metric span{font-size:12px;color:var(--muted)}
+  .table-wrap{overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--muted);font-weight:600}
+  .pass{color:var(--ok);font-weight:700}.fail{color:#dc2626;font-weight:700}
+  .note{font-size:12px;color:var(--muted);line-height:1.8}
+  @media(max-width:900px){.explain-grid{grid-template-columns:repeat(2,1fr)}.sample-grid{grid-template-columns:repeat(5,1fr)}}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}.result.show{align-items:flex-start}.explain-grid,.sample-grid{grid-template-columns:repeat(2,1fr)}.metrics{grid-template-columns:1fr}.panel{padding:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">作业3 · 实践</span>
+    <h1>人脸库录入与识别实验</h1>
+    <p>建立人脸库，再上传另一张照片，从库中找到对应的人</p>
+  </header>
+  <div class="status"><span id="statusDot" class="dot loading"></span><span id="statusText">正在加载识别模型，请稍候…</span></div>
+  <div class="privacy">隐私说明：用户上传的图片和识别过程都在浏览器本地完成，不会上传到服务器；示例人物为 AI 生成的虚构形象。</div>
+  <div class="block-head">
+    <div class="kicker">PART 02 · 交互实验</div>
+    <h2>自己建立人脸库并识别</h2>
+    <p>录入真人或自己的示例照片，再上传其中一人的另一张照片，观察匹配结果和阈值判断。</p>
+  </div>
+
+  <div class="grid">
+    <section class="panel">
+      <div class="step"><span class="num">1</span><h2>建立人脸库</h2></div>
+      <p class="hint">上传一张单人照片，填写姓名，点击加入人脸库。建议正面、清晰、光线均匀。</p>
+      <label class="drop" id="enrollDrop">
+        <input id="enrollFile" type="file" accept="image/*">
+        <span class="drop-label"><b>＋ 选择照片</b>点击或拖入一张单人照片</span>
+        <img id="enrollPreview" alt="待录入照片预览">
+      </label>
+      <div class="field">
+        <label for="personName">姓名 / 标识</label>
+        <input id="personName" type="text" placeholder="例如：张三" maxlength="20">
+      </div>
+      <button id="enrollBtn" class="btn" disabled>加入人脸库</button>
+      <div id="enrollMsg" class="msg"></div>
+    </section>
+
+    <section class="panel">
+      <div class="step"><span class="num">2</span><h2>上传照片识别</h2></div>
+      <p class="hint">上传人脸库中某个人的另一张照片，系统会与库中所有人员进行比对。</p>
+      <label class="drop" id="recognizeDrop">
+        <input id="recognizeFile" type="file" accept="image/*">
+        <span class="drop-label"><b>＋ 选择照片</b>点击或拖入一张待识别照片</span>
+        <img id="recognizePreview" alt="待识别照片预览">
+      </label>
+      <button id="recognizeBtn" class="btn secondary" disabled>开始识别</button>
+      <div id="recognizeMsg" class="msg"></div>
+    </section>
+  </div>
+
+  <div class="section-title">
+    <h2>人脸库</h2><span id="libraryCount" class="count">0 人</span>
+  </div>
+  <div id="library" class="library">
+    <div class="empty">人脸库还是空的，请先在左侧录入人员。</div>
+  </div>
+
+  <div id="result" class="result">
+    <img id="resultImg" alt="匹配到的人脸">
+    <div>
+      <h3 id="resultName"></h3>
+      <p id="resultDesc"></p>
+    </div>
+  </div>
+
+  <a class="back" href="homework3.html">← 返回作业3 目录</a>
+</div>
+<script src="assets/face-api.min.js"></script>
+<script>
+const MODEL_URL = 'assets/models/';
+const MATCH_THRESHOLD = 0.6;
+let modelReady = false;
+let library = [];
+let enrollImage = null;
+let recognizeImage = null;
+let nextId = 1;
+let sampleLoaded = false;
+const SAMPLE_PEOPLE = Array.from({length: 10}, (_, i) => ({
+  id: 'sample-' + (i + 1),
+  name: '示例人物 ' + String(i + 1).padStart(2, '0'),
+  src: 'assets/sample-faces/person-' + String(i + 1).padStart(2, '0') + '.jpg'
+}));
+
+const $ = id => document.getElementById(id);
+const statusDot = $('statusDot');
+const statusText = $('statusText');
+const enrollBtn = $('enrollBtn');
+const recognizeBtn = $('recognizeBtn');
+
+function setStatus(text, type) {
+  statusText.textContent = text;
+  statusDot.className = 'dot ' + type;
+}
+
+function setMsg(el, text, type) {
+  el.textContent = text;
+  el.className = 'msg' + (type ? ' ' + type : '');
+}
+
+function loadImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('图片读取失败')); };
+    img.src = url;
+  });
+}
+
+function showPreview(inputImg, file) {
+  const reader = new FileReader();
+  reader.onload = e => { inputImg.src = e.target.result; };
+  reader.readAsDataURL(file);
+}
+
+function clearResult() {
+  $('result').classList.remove('show');
+  document.querySelectorAll('.person').forEach(p => p.classList.remove('matched'));
+}
+
+async function detectDescriptor(img) {
+  const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.45 });
+  const faces = await faceapi.detectAllFaces(img, options)
+    .withFaceLandmarks(true)
+    .withFaceDescriptor();
+  if (faces.length === 0) throw new Error('没有检测到人脸，请换一张清晰、正面的照片。');
+  if (faces.length > 1) throw new Error('检测到多张人脸，请使用只有一个人的照片。');
+  return faces[0];
+}
+
+function faceThumb(img, box) {
+  const pad = Math.max(box.width, box.height) * 0.28;
+  const sx = Math.max(0, box.x - pad);
+  const sy = Math.max(0, box.y - pad);
+  const sw = Math.min(img.naturalWidth - sx, box.width + pad * 2);
+  const sh = Math.min(img.naturalHeight - sy, box.height + pad * 2);
+  const scale = Math.min(1, 300 / Math.max(sw, sh));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(sw * scale));
+  canvas.height = Math.max(1, Math.round(sh * scale));
+  canvas.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.82);
+}
+
+function renderLibrary() {
+  const box = $('library');
+  $('libraryCount').textContent = library.length + ' 人';
+  if (!library.length) {
+    box.innerHTML = '<div class="empty">人脸库还是空的，请先在左侧录入人员。</div>';
+    return;
+  }
+  box.innerHTML = '';
+  library.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'person';
+    card.dataset.id = p.id;
+    const img = document.createElement('img');
+    img.src = p.thumb;
+    img.alt = p.name;
+    const info = document.createElement('div');
+    info.className = 'info';
+    const name = document.createElement('div');
+    name.className = 'name';
+    name.textContent = p.name;
+    info.appendChild(name);
+    const tag = document.createElement('span');
+    tag.className = 'match-tag';
+    tag.textContent = '匹配';
+    const remove = document.createElement('button');
+    remove.className = 'remove';
+    remove.textContent = '×';
+    remove.title = '从人脸库移除';
+    remove.onclick = () => {
+      library = library.filter(x => x.id !== p.id);
+      clearResult();
+      renderLibrary();
+    };
+    card.append(img, tag, info, remove);
+    box.appendChild(card);
+  });
+}
+
+function distance(a, b) {
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) sum += (a[i] - b[i]) ** 2;
+  return Math.sqrt(sum);
+}
+
+async function init() {
+  try {
+    await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL), faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL), faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)]);
+    modelReady = true; setStatus('识别模型已就绪，可以开始录入人脸。', 'ready'); enrollBtn.disabled = false; recognizeBtn.disabled = false;
+  } catch (err) { console.error(err); setStatus('模型加载失败，请检查网络后刷新页面。', 'error'); }
+}
+$('enrollFile').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  clearResult();
+  setMsg($('enrollMsg'), '');
+  try {
+    enrollImage = await loadImage(file);
+    showPreview($('enrollPreview'), file);
+    $('enrollDrop').classList.add('has-img');
+  } catch (err) {
+    setMsg($('enrollMsg'), err.message, 'err');
+  }
+});
+
+$('recognizeFile').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  clearResult();
+  setMsg($('recognizeMsg'), '');
+  try {
+    recognizeImage = await loadImage(file);
+    showPreview($('recognizePreview'), file);
+    $('recognizeDrop').classList.add('has-img');
+  } catch (err) {
+    setMsg($('recognizeMsg'), err.message, 'err');
+  }
+});
+
+enrollBtn.addEventListener('click', async () => {
+  if (!modelReady || !enrollImage) return;
+  const name = $('personName').value.trim();
+  if (!name) { setMsg($('enrollMsg'), '请先填写姓名或标识。', 'err'); return; }
+  enrollBtn.disabled = true;
+  setMsg($('enrollMsg'), '正在检测并提取人脸特征…');
+  try {
+    const face = await detectDescriptor(enrollImage);
+    library.push({
+      id: nextId++,
+      name,
+      descriptor: Array.from(face.descriptor),
+      thumb: faceThumb(enrollImage, face.detection.box)
+    });
+    renderLibrary();
+    setMsg($('enrollMsg'), '已加入人脸库：' + name, 'ok');
+    $('personName').value = '';
+    enrollImage = null;
+    $('enrollFile').value = '';
+    $('enrollPreview').removeAttribute('src');
+    $('enrollDrop').classList.remove('has-img');
+  } catch (err) {
+    setMsg($('enrollMsg'), err.message, 'err');
+  } finally {
+    enrollBtn.disabled = false;
+  }
+});
+
+recognizeBtn.addEventListener('click', async () => {
+  if (!modelReady || !recognizeImage) return;
+  if (!library.length) { setMsg($('recognizeMsg'), '请先建立人脸库，再进行识别。', 'err'); return; }
+  recognizeBtn.disabled = true;
+  setMsg($('recognizeMsg'), '正在与 ' + library.length + ' 位人员进行比对…');
+  try {
+    const face = await detectDescriptor(recognizeImage);
+    let best = null;
+    let bestDistance = Infinity;
+    library.forEach(p => {
+      const d = distance(face.descriptor, p.descriptor);
+      if (d < bestDistance) { bestDistance = d; best = p; }
+    });
+    const matched = bestDistance <= MATCH_THRESHOLD;
+    const similarity = Math.max(0, Math.round((1 - bestDistance) * 100));
+    if (matched) {
+      document.querySelectorAll('.person').forEach(p => {
+        p.classList.toggle('matched', Number(p.dataset.id) === best.id);
+      });
+      $('resultImg').src = best.thumb;
+      $('resultName').textContent = '匹配到：' + best.name;
+      $('resultDesc').innerHTML = '与库中照片的匹配度为 <span class="score">' + similarity + '%</span>（特征距离 ' + bestDistance.toFixed(3) + '，阈值 ≤ ' + MATCH_THRESHOLD + '）';
+      $('result').classList.add('show');
+      setMsg($('recognizeMsg'), '识别成功，已在人脸库中高亮对应人员。', 'ok');
+    } else {
+      clearResult();
+      setMsg($('recognizeMsg'), '未找到匹配人员：最接近的是「' + best.name + '」，但特征距离 ' + bestDistance.toFixed(3) + ' 超过阈值 ' + MATCH_THRESHOLD + '。', 'err');
+    }
+  } catch (err) {
+    clearResult();
+    setMsg($('recognizeMsg'), err.message, 'err');
+  } finally {
+    recognizeBtn.disabled = false;
+  }
+});
+
+init();
+</script>
+</body>
+</html>
